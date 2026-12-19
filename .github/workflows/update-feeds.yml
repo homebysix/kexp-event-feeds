@@ -56,7 +56,13 @@ jobs:
           else
             # --no-verify: never let pre-commit hooks run on / block the bot's commit.
             git commit --no-verify -m "Update feeds [skip ci]"
-            git push
+            # Retry: main may have advanced since checkout.
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              sleep 2
+            done
+            echo "::error::git push failed after 3 attempts"
+            exit 1
           fi
 
       - uses: actions/configure-pages@v6
